@@ -28,9 +28,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { customColors } from '../../styles/theme';
-import TopNavigationBar from '../../components/TopNavigationBar';
-import StatsCard from '../../components/StatsCard';
-import AnimatedEventCard from '../../components/AnimatedEventCard';
 
 interface Event {
   id: string;
@@ -39,7 +36,6 @@ interface Event {
   type: 'lecture' | 'exam' | 'assignment' | 'reminder';
   location?: string;
   description?: string;
-  completed?: boolean;
 }
 
 interface UserData {
@@ -213,17 +209,7 @@ export default function HomeScreen() {
   });
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      {/* شريط التنقل العلوي الجديد */}
-      <TopNavigationBar
-        title={`${getGreeting()}, ${userData?.name || 'مرحباً'}!`}
-        subtitle="جاهز لبدء يوم دراسي مثمر؟"
-        showMenuButton={true}
-        showNotificationButton={true}
-        onMenuPress={() => console.log('Menu pressed')}
-        onNotificationPress={() => console.log('Notifications pressed')}
-      />
-      
+    <View style={[styles.container, { paddingTop: insets.top, backgroundColor: theme.colors.background }]}>
       <ScrollView
         style={styles.scrollView}
         refreshControl={
@@ -235,33 +221,44 @@ export default function HomeScreen() {
           />
         }
       >
-        {/* Statistics Cards */}
-        <View style={styles.statsContainer}>
-          <StatsCard
-            title="المهام اليوم"
-            value={todayEvents.length}
-            subtitle="مهمة مجدولة"
-            iconName="today"
-            gradientColors={['#FF6B6B', '#FF8E8E']}
-            delay={100}
-          />
-          <StatsCard
-            title="المكتملة"
-            value={todayEvents.filter(event => event.completed).length}
-            subtitle="تم إنجازها"
-            iconName="check-circle"
-            gradientColors={['#4ECDC4', '#44A08D']}
-            delay={200}
-          />
-          <StatsCard
-            title="المتبقية"
-            value={todayEvents.filter(event => !event.completed).length}
-            subtitle="في الانتظار"
-            iconName="schedule"
-            gradientColors={['#45B7D1', '#96C93D']}
-            delay={300}
-          />
-        </View>
+        {/* Header with Gradient */}
+         <LinearGradient
+           colors={theme.dark ? [customColors.dark.gradient.background[0], customColors.dark.gradient.background[1]] : [customColors.light.gradient.background[0], customColors.light.gradient.background[1]]}
+           style={styles.headerGradient}
+         >
+           <View style={styles.header}>
+             <View style={styles.greeting}>
+               <Text style={[styles.greetingText, { color: theme.colors.onSurface }]}>{getGreeting()}</Text>
+               <Text style={[styles.userName, { color: theme.colors.onSurface }]}>{userData?.name || 'جاهز لبدء اليوم؟'}</Text>
+             </View>
+             <View style={styles.avatarContainer}>
+               <LinearGradient
+                 colors={theme.dark ? [customColors.dark.gradient.primary[0], customColors.dark.gradient.primary[1]] : [customColors.light.gradient.primary[0], customColors.light.gradient.primary[1]]}
+                 style={styles.avatarGradient}
+               >
+                 <MaterialIcons name="person" size={28} color="white" />
+               </LinearGradient>
+             </View>
+           </View>
+           
+           {/* Day Progress Indicator */}
+           <View style={styles.dayProgress}>
+             <Text style={[styles.dayProgressTitle, { color: theme.colors.onSurface }]}>تعلم اليوم وأدرس الغد بيدك</Text>
+             <View style={styles.progressDots}>
+               {['ح', 'ن', 'ث', 'ر', 'خ'].map((day, index) => (
+                 <View key={day} style={[
+                   styles.progressDot,
+                   { backgroundColor: index === 4 ? theme.colors.secondary : theme.colors.outline },
+                   index === 4 && { borderWidth: 2, borderColor: theme.colors.secondary }
+                 ]}>
+                   <Text style={[styles.progressDotText, { 
+                     color: index === 4 ? 'white' : theme.colors.onSurface 
+                   }]}>{day}</Text>
+                 </View>
+               ))}
+             </View>
+           </View>
+         </LinearGradient>
 
         {/* Welcome Message */}
         <Card style={[styles.welcomeCard, { backgroundColor: theme.colors.surface }]}>
@@ -285,22 +282,52 @@ export default function HomeScreen() {
         {/* Enhanced Event Cards */}
         <View style={styles.eventsContainer}>
           {todayEvents.length > 0 ? (
-            todayEvents.map((event, index) => (
-              <AnimatedEventCard
-                key={event.id}
-                event={event}
-                index={index}
-                onPress={() => {
-                  // يمكن إضافة منطق فتح تفاصيل الحدث هنا
-                }}
-                onToggleComplete={(id) => {
-                  const updatedEvents = events.map(e => 
-                    e.id === id ? { ...e, completed: !e.completed } : e
-                  );
-                  setEvents(updatedEvents);
-                  saveEvents(updatedEvents);
-                }}
-              />
+            todayEvents.map((event) => (
+              <Card key={event.id} style={[styles.modernEventCard, { backgroundColor: theme.colors.surface }]}>
+                <Card.Content style={styles.modernEventContent}>
+                  <View style={styles.eventLeftSection}>
+                    <View style={[
+                      styles.eventIconContainer,
+                      { backgroundColor: getEventColor(event.type) + '20' }
+                    ]}>
+                      <MaterialIcons 
+                        name={getEventIcon(event.type)} 
+                        size={24} 
+                        color={getEventColor(event.type)} 
+                      />
+                    </View>
+                    <View style={styles.eventTextContainer}>
+                      <Text style={[styles.modernEventTitle, { color: theme.colors.onSurface }]}>
+                        {event.title}
+                      </Text>
+                      <View style={styles.eventMetaContainer}>
+                        <View style={styles.eventMeta}>
+                          <MaterialIcons name="schedule" size={14} color={theme.colors.onSurfaceVariant} />
+                          <Text style={[styles.modernEventSubtitle, { color: theme.colors.onSurfaceVariant }]}>
+                            {event.time}
+                          </Text>
+                        </View>
+                        {event.location && (
+                          <View style={styles.eventMeta}>
+                            <MaterialIcons name="location-on" size={14} color={theme.colors.onSurfaceVariant} />
+                            <Text style={[styles.modernEventSubtitle, { color: theme.colors.onSurfaceVariant }]}>
+                              {event.location}
+                            </Text>
+                          </View>
+                        )}
+                      </View>
+                    </View>
+                  </View>
+                  <View style={styles.eventRightSection}>
+                    <TouchableOpacity
+                      style={styles.eventOptionsButton}
+                      onPress={() => deleteEvent(event.id)}
+                    >
+                      <MaterialIcons name="more-vert" size={20} color={theme.colors.outline} />
+                    </TouchableOpacity>
+                  </View>
+                </Card.Content>
+              </Card>
             ))
           ) : (
             <Card style={[styles.emptyCard, { backgroundColor: theme.colors.surface }]}>
@@ -685,13 +712,5 @@ const styles = StyleSheet.create({
   modalButton: {
     flex: 1,
     marginHorizontal: 8,
-  },
-  statsContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginHorizontal: 16,
-    marginTop: 20,
-    marginBottom: 16,
-    flexWrap: 'wrap',
   },
 });

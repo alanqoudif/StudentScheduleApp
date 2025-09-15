@@ -1,4 +1,5 @@
 import { MD3LightTheme, MD3DarkTheme } from 'react-native-paper';
+import { Dimensions, Platform } from 'react-native';
 
 // Light theme colors - Updated to match design
 const lightColors = {
@@ -150,4 +151,200 @@ export const customColors = {
       background: ['#1A202C', '#2D3748'],
     },
   },
+};
+
+// Responsive design utilities
+const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
+
+export const breakpoints = {
+  xs: 0,
+  sm: 375,
+  md: 768,
+  lg: 1024,
+  xl: 1280,
+};
+
+export const getScreenSize = () => {
+  if (screenWidth >= breakpoints.xl) return 'xl';
+  if (screenWidth >= breakpoints.lg) return 'lg';
+  if (screenWidth >= breakpoints.md) return 'md';
+  if (screenWidth >= breakpoints.sm) return 'sm';
+  return 'xs';
+};
+
+export const isSmallScreen = screenWidth < breakpoints.sm;
+export const isMediumScreen = screenWidth >= breakpoints.sm && screenWidth < breakpoints.md;
+export const isLargeScreen = screenWidth >= breakpoints.md;
+
+// Responsive spacing system
+export const spacing = {
+  xs: isSmallScreen ? 4 : 6,
+  sm: isSmallScreen ? 6 : 8,
+  md: isSmallScreen ? 8 : 12,
+  lg: isSmallScreen ? 12 : 16,
+  xl: isSmallScreen ? 16 : 20,
+  xxl: isSmallScreen ? 20 : 24,
+  xxxl: isSmallScreen ? 24 : 32,
+};
+
+// Responsive typography
+export const typography = {
+  h1: {
+    fontSize: isSmallScreen ? 24 : 28,
+    fontWeight: '700' as const,
+    lineHeight: isSmallScreen ? 32 : 36,
+    letterSpacing: -0.5,
+  },
+  h2: {
+    fontSize: isSmallScreen ? 20 : 24,
+    fontWeight: '600' as const,
+    lineHeight: isSmallScreen ? 28 : 32,
+    letterSpacing: -0.25,
+  },
+  h3: {
+    fontSize: isSmallScreen ? 18 : 20,
+    fontWeight: '600' as const,
+    lineHeight: isSmallScreen ? 24 : 28,
+    letterSpacing: 0,
+  },
+  h4: {
+    fontSize: isSmallScreen ? 16 : 18,
+    fontWeight: '600' as const,
+    lineHeight: isSmallScreen ? 22 : 24,
+    letterSpacing: 0,
+  },
+  body1: {
+    fontSize: isSmallScreen ? 14 : 16,
+    fontWeight: '400' as const,
+    lineHeight: isSmallScreen ? 20 : 24,
+    letterSpacing: 0.15,
+  },
+  body2: {
+    fontSize: isSmallScreen ? 12 : 14,
+    fontWeight: '400' as const,
+    lineHeight: isSmallScreen ? 18 : 20,
+    letterSpacing: 0.25,
+  },
+  caption: {
+    fontSize: isSmallScreen ? 10 : 12,
+    fontWeight: '400' as const,
+    lineHeight: isSmallScreen ? 14 : 16,
+    letterSpacing: 0.4,
+  },
+  button: {
+    fontSize: isSmallScreen ? 12 : 14,
+    fontWeight: '600' as const,
+    lineHeight: isSmallScreen ? 16 : 20,
+    letterSpacing: 0.75,
+    textTransform: 'uppercase' as const,
+  },
+};
+
+// Responsive component sizes
+export const componentSizes = {
+  button: {
+    height: isSmallScreen ? 40 : 48,
+    minWidth: isSmallScreen ? 80 : 100,
+    paddingHorizontal: isSmallScreen ? 12 : 16,
+    borderRadius: isSmallScreen ? 8 : 12,
+  },
+  card: {
+    borderRadius: isSmallScreen ? 12 : 16,
+    padding: isSmallScreen ? 12 : 16,
+    margin: isSmallScreen ? 8 : 12,
+  },
+  input: {
+    height: isSmallScreen ? 44 : 52,
+    borderRadius: isSmallScreen ? 8 : 12,
+    paddingHorizontal: isSmallScreen ? 12 : 16,
+  },
+  icon: {
+    small: isSmallScreen ? 16 : 20,
+    medium: isSmallScreen ? 20 : 24,
+    large: isSmallScreen ? 24 : 28,
+    xlarge: isSmallScreen ? 32 : 40,
+  },
+  avatar: {
+    small: isSmallScreen ? 32 : 40,
+    medium: isSmallScreen ? 48 : 56,
+    large: isSmallScreen ? 64 : 72,
+  },
+};
+
+// Animation configurations
+export const animations = {
+  fast: 150,
+  normal: 250,
+  slow: 350,
+  spring: {
+    damping: 20,
+    stiffness: 200,
+    mass: 0.8,
+  },
+  timing: {
+    duration: 250,
+    useNativeDriver: true,
+  },
+};
+
+// Shadow configurations
+export const shadows = {
+  small: Platform.select({
+    ios: {
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.1,
+      shadowRadius: 2,
+    },
+    android: {
+      elevation: 2,
+    },
+  }),
+  medium: Platform.select({
+    ios: {
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.15,
+      shadowRadius: 4,
+    },
+    android: {
+      elevation: 4,
+    },
+  }),
+  large: Platform.select({
+    ios: {
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.2,
+      shadowRadius: 8,
+    },
+    android: {
+      elevation: 8,
+    },
+  }),
+};
+
+// Accessibility helpers
+export const accessibility = {
+  minTouchTarget: 44,
+  focusRingWidth: 2,
+  animationDuration: 200,
+};
+
+// Export everything as a unified theme object
+export const theme = {
+  light: customLightTheme,
+  dark: customDarkTheme,
+  colors: customColors,
+  spacing,
+  typography,
+  componentSizes,
+  animations,
+  shadows,
+  accessibility,
+  breakpoints,
+  screenSize: getScreenSize(),
+  isSmallScreen,
+  isMediumScreen,
+  isLargeScreen,
 };

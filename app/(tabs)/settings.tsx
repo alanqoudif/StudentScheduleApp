@@ -25,6 +25,7 @@ import * as SecureStore from 'expo-secure-store';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useAppTheme } from '../../contexts/ThemeContext';
+import NotificationSettings from '../../components/NotificationSettings';
 
 interface UserSettings {
   darkMode: boolean;
@@ -68,6 +69,7 @@ export default function SettingsScreen() {
   });
   const [profileModalVisible, setProfileModalVisible] = useState(false);
   const [aboutModalVisible, setAboutModalVisible] = useState(false);
+  const [notificationSettingsVisible, setNotificationSettingsVisible] = useState(false);
 
   useEffect(() => {
     loadSettings();
@@ -305,6 +307,15 @@ export default function SettingsScreen() {
             <Divider style={styles.divider} />
             
             {renderSettingItem(
+              'campaign',
+              'الإشعارات التحفيزية',
+              'رسائل تحفيزية منتظمة لتشجيعك على الدراسة',
+              () => setNotificationSettingsVisible(true)
+            )}
+            
+            <Divider style={styles.divider} />
+            
+            {renderSettingItem(
               'backup',
               'النسخ الاحتياطي التلقائي',
               'حفظ البيانات تلقائياً',
@@ -513,6 +524,19 @@ export default function SettingsScreen() {
               إغلاق
             </Button>
           </View>
+        </Modal>
+        
+        {/* Notification Settings Modal */}
+        <Modal
+          visible={notificationSettingsVisible}
+          onDismiss={() => setNotificationSettingsVisible(false)}
+          contentContainerStyle={styles.modal}
+        >
+          <NotificationSettings 
+          visible={notificationSettingsVisible}
+          onDismiss={() => setNotificationSettingsVisible(false)}
+          onClose={() => setNotificationSettingsVisible(false)} 
+        />
         </Modal>
       </Portal>
     </View>

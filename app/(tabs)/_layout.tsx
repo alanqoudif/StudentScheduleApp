@@ -1,224 +1,207 @@
 import { Tabs } from 'expo-router';
-import { MaterialIcons } from '@expo/vector-icons';
-import { useTheme } from 'react-native-paper';
-import { useAppTheme } from '../../contexts/ThemeContext';
-import * as Haptics from 'expo-haptics';
-import { Platform, View } from 'react-native';
-import Animated, { 
-  useSharedValue, 
-  useAnimatedStyle, 
-  withSpring, 
+import { Ionicons } from '@expo/vector-icons';
+import { useColorScheme, Platform, I18nManager, View, Pressable } from 'react-native';
+import { BlurView } from 'expo-blur';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withSpring,
   withTiming,
-  interpolate
 } from 'react-native-reanimated';
-import { useEffect } from 'react';
+import * as Haptics from 'expo-haptics';
+import React from 'react';
 
-interface AnimatedTabIconProps {
-  name: keyof typeof MaterialIcons.glyphMap;
-  color: string;
-  size: number;
-  focused: boolean;
-}
+const ACTIVE = '#4EA8FF';
+const INACTIVE = '#9AA3AF';
 
-function AnimatedTabIcon({ name, color, size, focused }: AnimatedTabIconProps) {
-  const scale = useSharedValue(focused ? 1 : 0.8);
-  const opacity = useSharedValue(focused ? 1 : 0.7);
-  const translateY = useSharedValue(focused ? -2 : 0);
-  const indicatorWidth = useSharedValue(focused ? 1 : 0);
+function FloatingTabBar({ state, descriptors, navigation }: any) {
+  const insets = useSafeAreaInsets();
+  const isRTL = I18nManager.isRTL;
+  const colorScheme = useColorScheme();
 
-  useEffect(() => {
-    scale.value = withSpring(focused ? 1.1 : 0.9, {
-      damping: 15,
-      stiffness: 150,
-    });
-    opacity.value = withTiming(focused ? 1 : 0.6, { duration: 200 });
-    translateY.value = withSpring(focused ? -3 : 0, {
-      damping: 12,
-      stiffness: 100,
-    });
-    indicatorWidth.value = withSpring(focused ? 1 : 0, {
-      damping: 15,
-      stiffness: 120,
-    });
-  }, [focused]);
+  // لتموضع الهايلايت السائل
+  const itemWidth = useSharedValue(0);
+  const translateX = useSharedValue(0);
 
-  const animatedStyle = useAnimatedStyle(() => {
-    return {
-      transform: [
-        { scale: scale.value },
-        { translateY: translateY.value }
-      ],
-      opacity: opacity.value,
-    };
-  });
+  React.useEffect(() => {
+    // حساب موضع الهايلايت على التبويب الحالي
+    const index = state.index;
+    if (itemWidth.value > 0) {
+      const x = index * itemWidth.value + itemWidth.value / 2 - 22; // 22 نصف عرض الحبة ~44
+      translateX.value = withSpring(
+        isRTL ? (state.routes.length - 1 - index) * itemWidth.value + itemWidth.value / 2 - 22 : x,
+        {
+          damping: 14,
+          stiffness: 180,
+        }
+      );
+    }
+  }, [state.index, itemWidth.value]);
 
-  const indicatorStyle = useAnimatedStyle(() => {
-    return {
-      width: interpolate(indicatorWidth.value, [0, 1], [0, 24]),
-      opacity: indicatorWidth.value,
-    };
-  });
+  const getIconName = (routeName: string): keyof typeof Ionicons.glyphMap => {
+     switch (routeName) {
+       case 'index':
+         return 'home';
+       case 'schedule':
+         return 'today';
+       case 'classes':
+         return 'school';
+       case 'delivery':
+         return 'car';
+       case 'settings':
+         return 'settings';
+       default:
+         return 'home';
+     }
+   };
 
   return (
-    <View style={{ alignItems: 'center' }}>
-      <Animated.View style={[
-        {
-          height: 3,
-          backgroundColor: color,
-          borderRadius: 2,
-          marginBottom: 2,
-        },
-        indicatorStyle
-      ]} />
-      <Animated.View style={animatedStyle}>
-        <View style={{
-          padding: 4,
-          borderRadius: 8,
-          backgroundColor: focused ? (color + '15') : 'transparent',
-        }}>
-          <MaterialIcons name={name} size={size} color={color} />
-        </View>
-      </Animated.View>
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
+      <View
+        style={{
+          paddingHorizontal: 16,
+          paddingBottom: Math.max(insets.bottom, 8),
+        }}
+      >
+        <BlurView
+          intensity={25}
+          tint={colorScheme === 'dark' ? 'dark' : 'light'}
+          style={{
+            height: 72,
+            borderRadius: 28,
+            ...(Platform.OS === 'ios' ? { borderCurve: 'continuous' as any } : null),
+            overflow: 'hidden',
+            // ظل ناعم (عايم)
+            shadowColor: '#000',
+            shadowOpacity: colorScheme === 'dark' ? 0.4 : 0.22,
+            shadowRadius: 18,
+            shadowOffset: { width: 0, height: 10 },
+            elevation: 20,
+            backgroundColor: colorScheme === 'dark' ? 'rgba(8,12,20,0.78)' : 'rgba(255,255,255,0.78)',
+          }}
+        >
+          {/* الهايلايت السائل */}
+          <Animated.View
+            style={[
+              {
+                position: 'absolute',
+                top: 14,
+                width: 44,
+                height: 44,
+                borderRadius: 22,
+                backgroundColor: 'rgba(78,168,255,0.18)',
+                borderWidth: 1,
+                borderColor: 'rgba(78,168,255,0.35)',
+              },
+              useAnimatedStyle(() => ({ transform: [{ translateX: translateX.value }] })),
+            ]}
+          />
+
+          {/* الأيقونات */}
+          <View
+            onLayout={(e) => {
+              const w = e.nativeEvent.layout.width;
+              itemWidth.value = w / state.routes.length;
+              // تمركز أولي
+              const idx = state.index;
+              const x = idx * (w / state.routes.length) + (w / state.routes.length) / 2 - 22;
+              translateX.value = withTiming(
+                isRTL ? (state.routes.length - 1 - idx) * (w / state.routes.length) + (w / state.routes.length) / 2 - 22 : x,
+                { duration: 0 }
+              );
+            }}
+            style={{
+              flexDirection: isRTL ? 'row-reverse' : 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              paddingHorizontal: 10,
+              height: 72,
+            }}
+          >
+            {state.routes.map((route: any, index: number) => {
+              const focused = state.index === index;
+              const onPress = () => {
+                Haptics.selectionAsync();
+                const event = navigation.emit({
+                  type: 'tabPress',
+                  target: route.key,
+                  canPreventDefault: true,
+                });
+                if (!focused && !event.defaultPrevented) {
+                  navigation.navigate(route.name);
+                }
+              };
+
+              const iconName = getIconName(route.name);
+
+              return (
+                <Pressable
+                  key={route.key}
+                  onPress={onPress}
+                  style={{
+                    flex: 1,
+                    height: 72,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    // مساحة لمس كريمة
+                    paddingVertical: 10,
+                  }}
+                  accessibilityRole="tab"
+                  accessibilityLabel={descriptors[route.key].options.title}
+                >
+                  <Ionicons
+                    name={iconName}
+                    size={24}
+                    color={focused ? ACTIVE : INACTIVE}
+                  />
+                </Pressable>
+              );
+            })}
+          </View>
+        </BlurView>
+      </View>
     </View>
   );
 }
 
 export default function TabLayout() {
-  const theme = useTheme();
-  const { isDark } = useAppTheme();
-
-  const handleTabPress = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-  };
-
   return (
     <Tabs
+      tabBar={(props) => <FloatingTabBar {...props} />}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: isDark ? '#4FC3F7' : '#1976D2',
-        tabBarInactiveTintColor: isDark ? '#B0BEC5' : '#6B7280',
-        tabBarStyle: {
-          backgroundColor: isDark ? '#1E1E1E' : '#FFFFFF',
-          borderTopColor: isDark ? '#333333' : '#E0E0E0',
-          borderTopWidth: 0.5,
-          paddingBottom: Platform.OS === 'ios' ? 20 : 12,
-          paddingTop: 12,
-          height: Platform.OS === 'ios' ? 85 : 75,
-          shadowColor: isDark ? '#000000' : '#000000',
-          shadowOffset: {
-            width: 0,
-            height: -2,
-          },
-          shadowOpacity: isDark ? 0.3 : 0.1,
-          shadowRadius: 8,
-          elevation: 8,
-          borderRadius: 20,
-          marginHorizontal: 10,
-          marginBottom: Platform.OS === 'ios' ? 0 : 10,
-          position: 'absolute',
-        },
-        tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: '600',
-          marginTop: 4,
-          fontFamily: Platform.OS === 'ios' ? 'System' : 'Roboto',
-        },
-        tabBarIconStyle: {
-          marginBottom: 4,
-        },
-        tabBarItemStyle: {
-          paddingVertical: 6,
-          paddingHorizontal: 8,
-          borderRadius: 12,
-          marginHorizontal: 4,
-        },
-        tabBarActiveBackgroundColor: isDark ? 'rgba(79, 195, 247, 0.1)' : 'rgba(25, 118, 210, 0.08)',
-        tabBarHideOnKeyboard: true,
+        tabBarShowLabel: false, // أيقونات فقط
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
           title: 'الرئيسية',
-          tabBarIcon: ({ color, size, focused }) => (
-            <AnimatedTabIcon 
-              name="home" 
-              size={size} 
-              color={color} 
-              focused={focused} 
-            />
-          ),
-        }}
-        listeners={{
-          tabPress: handleTabPress,
         }}
       />
       <Tabs.Screen
         name="schedule"
         options={{
           title: 'الجدول',
-          tabBarIcon: ({ color, size, focused }) => (
-            <AnimatedTabIcon 
-              name="schedule" 
-              size={size} 
-              color={color} 
-              focused={focused} 
-            />
-          ),
-        }}
-        listeners={{
-          tabPress: handleTabPress,
         }}
       />
       <Tabs.Screen
         name="classes"
         options={{
           title: 'الفصول',
-          tabBarIcon: ({ color, size, focused }) => (
-            <AnimatedTabIcon 
-              name="school" 
-              size={size} 
-              color={color} 
-              focused={focused} 
-            />
-          ),
-        }}
-        listeners={{
-          tabPress: handleTabPress,
         }}
       />
       <Tabs.Screen
         name="delivery"
         options={{
           title: 'التوصيل',
-          tabBarIcon: ({ color, size, focused }) => (
-            <AnimatedTabIcon 
-              name="delivery-dining" 
-              size={size} 
-              color={color} 
-              focused={focused} 
-            />
-          ),
-        }}
-        listeners={{
-          tabPress: handleTabPress,
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
           title: 'الإعدادات',
-          tabBarIcon: ({ color, size, focused }) => (
-            <AnimatedTabIcon 
-              name="settings" 
-              size={size} 
-              color={color} 
-              focused={focused} 
-            />
-          ),
-        }}
-        listeners={{
-          tabPress: handleTabPress,
         }}
       />
     </Tabs>
