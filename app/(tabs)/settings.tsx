@@ -26,6 +26,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useAppTheme } from '../../contexts/ThemeContext';
 import NotificationSettings from '../../components/NotificationSettings';
+import ScreenWrapper from '../../components/ScreenWrapper';
 
 interface UserSettings {
   darkMode: boolean;
@@ -239,7 +240,7 @@ export default function SettingsScreen() {
         <Text style={[styles.headerTitle, { color: theme.colors.onBackground }]}>الإعدادات</Text>
       </View>
 
-      <ScrollView style={styles.content}>
+      <ScreenWrapper style={styles.content}>
         {/* Profile Section */}
         <Card style={[styles.profileCard, { backgroundColor: theme.colors.surface }]}>
           <Card.Content>
@@ -422,7 +423,7 @@ export default function SettingsScreen() {
           <Text style={[styles.footerText, { color: theme.colors.onSurfaceVariant }]}>إصدار التطبيق 1.0.0</Text>
           <Text style={[styles.footerText, { color: theme.colors.onSurfaceVariant }]}>© 2024 تطبيق الطلاب</Text>
         </View>
-      </ScrollView>
+      </ScreenWrapper>
 
       {/* Profile Edit Modal */}
       <Portal>

@@ -22,6 +22,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppTheme } from '../../contexts/ThemeContext';
+import ScreenWrapper from '../../components/ScreenWrapper';
+import FloatingActionButton from '../../components/FloatingActionButton';
 
 interface ScheduleItem {
   id: string;
@@ -269,7 +271,7 @@ export default function ScheduleScreen() {
       </ScrollView>
 
       {/* Schedule Content */}
-      <ScrollView style={styles.scheduleContent}>
+      <ScreenWrapper style={styles.scheduleContent}>
         <View style={styles.scheduleDay}>
           <Text style={[styles.scheduleDayTitle, { color: theme.colors.onBackground }]}>
           {DAYS.find(d => d.key === selectedDay)?.label}
@@ -296,17 +298,17 @@ export default function ScheduleScreen() {
             </Card>
           )}
         </View>
-      </ScrollView>
+      </ScreenWrapper>
 
       {/* Add Schedule FAB */}
-      <FAB
-        icon="plus"
-        style={[styles.fab, { backgroundColor: theme.colors.primary }]}
+      <FloatingActionButton
+        icon="add"
         onPress={() => {
           setNewItem({ ...newItem, day: selectedDay });
           setModalVisible(true);
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         }}
+        backgroundColor={theme.colors.primary}
       />
 
       {/* Add Schedule Modal */}

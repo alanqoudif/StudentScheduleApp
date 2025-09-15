@@ -28,6 +28,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { customColors } from '../../styles/theme';
+import ScreenWrapper from '../../components/ScreenWrapper';
+import FloatingActionButton from '../../components/FloatingActionButton';
+import HeroAmbient from '../../components/HeroAmbient';
 
 interface Event {
   id: string;
@@ -209,18 +212,17 @@ export default function HomeScreen() {
   });
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top, backgroundColor: theme.colors.background }]}>
-      <ScrollView
-        style={styles.scrollView}
-        refreshControl={
-          <RefreshControl 
-            refreshing={refreshing} 
-            onRefresh={onRefresh}
-            colors={[theme.colors.primary]}
-            tintColor={theme.colors.primary}
-          />
-        }
+    <View style={[styles.container, { paddingTop: insets.top, backgroundColor: theme.colors.background, overflow: 'visible' }]}>
+      <HeroAmbient />
+      <ScreenWrapper
+        showsVerticalScrollIndicator={false}
       >
+        <RefreshControl 
+          refreshing={refreshing} 
+          onRefresh={onRefresh}
+          colors={[theme.colors.primary]}
+          tintColor={theme.colors.primary}
+        />
         {/* Header with Gradient */}
          <LinearGradient
            colors={theme.dark ? [customColors.dark.gradient.background[0], customColors.dark.gradient.background[1]] : [customColors.light.gradient.background[0], customColors.light.gradient.background[1]]}
@@ -261,7 +263,7 @@ export default function HomeScreen() {
          </LinearGradient>
 
         {/* Welcome Message */}
-        <Card style={[styles.welcomeCard, { backgroundColor: theme.colors.surface }]}>
+        <Card style={[styles.welcomeCard, { backgroundColor: theme.colors.surface, marginTop: -20 }]}>
           <Card.Content>
             <View style={styles.welcomeContent}>
               <View style={[styles.welcomeIcon, { backgroundColor: theme.colors.primary + '20' }]}>
@@ -346,16 +348,16 @@ export default function HomeScreen() {
           )}
         </View>
 
-      </ScrollView>
+      </ScreenWrapper>
 
-      {/* Add Event FAB */}
-      <FAB
-        icon="plus"
-        style={[styles.fab, { backgroundColor: theme.colors.primary }]}
+      <FloatingActionButton
+        icon="add"
         onPress={() => {
           setModalVisible(true);
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         }}
+        backgroundColor={theme.colors.primary}
+        accessibilityLabel="إضافة حدث جديد"
       />
 
       {/* Add Event Modal */}

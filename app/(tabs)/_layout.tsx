@@ -14,6 +14,8 @@ import React from 'react';
 
 const ACTIVE = '#4EA8FF';
 const INACTIVE = '#9AA3AF';
+const HIGHLIGHT_BG = 'rgba(78,168,255,0.14)';
+const HIGHLIGHT_BORDER = 'rgba(78,168,255,0.25)';
 
 function FloatingTabBar({ state, descriptors, navigation }: any) {
   const insets = useSafeAreaInsets();
@@ -28,9 +30,9 @@ function FloatingTabBar({ state, descriptors, navigation }: any) {
     // حساب موضع الهايلايت على التبويب الحالي
     const index = state.index;
     if (itemWidth.value > 0) {
-      const x = index * itemWidth.value + itemWidth.value / 2 - 22; // 22 نصف عرض الحبة ~44
+      const x = index * itemWidth.value + itemWidth.value / 2 - 20; // 20 نصف عرض الحبة ~40
       translateX.value = withSpring(
-        isRTL ? (state.routes.length - 1 - index) * itemWidth.value + itemWidth.value / 2 - 22 : x,
+        isRTL ? (state.routes.length - 1 - index) * itemWidth.value + itemWidth.value / 2 - 20 : x,
         {
           damping: 14,
           stiffness: 180,
@@ -72,11 +74,11 @@ function FloatingTabBar({ state, descriptors, navigation }: any) {
             borderRadius: 28,
             ...(Platform.OS === 'ios' ? { borderCurve: 'continuous' as any } : null),
             overflow: 'hidden',
-            // ظل ناعم (عايم)
+            // ظل ناعم محسن
             shadowColor: '#000',
-            shadowOpacity: colorScheme === 'dark' ? 0.4 : 0.22,
+            shadowOpacity: 0.18,
             shadowRadius: 18,
-            shadowOffset: { width: 0, height: 10 },
+            shadowOffset: { width: 0, height: 12 },
             elevation: 20,
             backgroundColor: colorScheme === 'dark' ? 'rgba(8,12,20,0.78)' : 'rgba(255,255,255,0.78)',
           }}
@@ -86,13 +88,13 @@ function FloatingTabBar({ state, descriptors, navigation }: any) {
             style={[
               {
                 position: 'absolute',
-                top: 14,
-                width: 44,
-                height: 44,
-                borderRadius: 22,
-                backgroundColor: 'rgba(78,168,255,0.18)',
+                top: 16,
+                width: 40,
+                height: 40,
+                borderRadius: 20,
+                backgroundColor: HIGHLIGHT_BG,
                 borderWidth: 1,
-                borderColor: 'rgba(78,168,255,0.35)',
+                borderColor: HIGHLIGHT_BORDER,
               },
               useAnimatedStyle(() => ({ transform: [{ translateX: translateX.value }] })),
             ]}
@@ -105,9 +107,9 @@ function FloatingTabBar({ state, descriptors, navigation }: any) {
               itemWidth.value = w / state.routes.length;
               // تمركز أولي
               const idx = state.index;
-              const x = idx * (w / state.routes.length) + (w / state.routes.length) / 2 - 22;
+              const x = idx * (w / state.routes.length) + (w / state.routes.length) / 2 - 20;
               translateX.value = withTiming(
-                isRTL ? (state.routes.length - 1 - idx) * (w / state.routes.length) + (w / state.routes.length) / 2 - 22 : x,
+                isRTL ? (state.routes.length - 1 - idx) * (w / state.routes.length) + (w / state.routes.length) / 2 - 20 : x,
                 { duration: 0 }
               );
             }}
@@ -122,7 +124,9 @@ function FloatingTabBar({ state, descriptors, navigation }: any) {
             {state.routes.map((route: any, index: number) => {
               const focused = state.index === index;
               const onPress = () => {
+                // Haptic feedback for tab selection
                 Haptics.selectionAsync();
+                
                 const event = navigation.emit({
                   type: 'tabPress',
                   target: route.key,
@@ -139,6 +143,15 @@ function FloatingTabBar({ state, descriptors, navigation }: any) {
                 <Pressable
                   key={route.key}
                   onPress={onPress}
+                  onLongPress={() => {
+                    // Haptic feedback for long press
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                    
+                    navigation.emit({
+                      type: 'tabLongPress',
+                      target: route.key,
+                    });
+                  }}
                   style={{
                     flex: 1,
                     height: 72,
@@ -152,7 +165,7 @@ function FloatingTabBar({ state, descriptors, navigation }: any) {
                 >
                   <Ionicons
                     name={iconName}
-                    size={24}
+                    size={focused ? 30 : 28}
                     color={focused ? ACTIVE : INACTIVE}
                   />
                 </Pressable>

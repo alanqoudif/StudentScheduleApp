@@ -25,6 +25,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppTheme } from '../../contexts/ThemeContext';
+import ScreenWrapper from '../../components/ScreenWrapper';
+import FloatingActionButton from '../../components/FloatingActionButton';
+import BottomActions from '../../components/BottomActions';
 
 interface DeliveryOrder {
   id: string;
@@ -387,7 +390,7 @@ export default function DeliveryScreen() {
   );
 
   const renderOrdersTab = () => (
-    <ScrollView style={styles.tabContent}>
+    <ScreenWrapper style={styles.tabContent}>
       {/* Statistics */}
           <View style={styles.statsContainer}>
             <Card style={[styles.statCard, { backgroundColor: theme.colors.surface }]}>
@@ -431,11 +434,11 @@ export default function DeliveryScreen() {
           </Card.Content>
         </Card>
       )}
-    </ScrollView>
+    </ScreenWrapper>
   );
 
   const renderSubscriptionTab = () => (
-    <ScrollView style={styles.tabContent}>
+    <ScreenWrapper style={styles.tabContent}>
       {subscription.isActive && (
         <Card style={[styles.activeSubscriptionCard, { backgroundColor: theme.colors.secondaryContainer }]}>
           <Card.Content>
@@ -456,7 +459,7 @@ export default function DeliveryScreen() {
       </Text>
       
       {SUBSCRIPTION_PLANS.map(renderSubscriptionPlan)}
-    </ScrollView>
+    </ScreenWrapper>
   );
 
   return (
@@ -492,14 +495,15 @@ export default function DeliveryScreen() {
 
       {/* Add Order FAB */}
       {selectedTab === 'orders' && (
-        <FAB
-        icon="plus"
-        style={[styles.fab, { backgroundColor: theme.colors.primary }]}
-        onPress={() => {
-          setOrderModalVisible(true);
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-        }}
-      />
+        <FloatingActionButton
+          icon="add"
+          onPress={() => {
+            setOrderModalVisible(true);
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          }}
+          backgroundColor={theme.colors.primary}
+          accessibilityLabel="إضافة طلب توصيل جديد"
+        />
       )}
 
       {/* Add Order Modal */}

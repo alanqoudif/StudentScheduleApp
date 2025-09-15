@@ -23,6 +23,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppTheme } from '../../contexts/ThemeContext';
+import ScreenWrapper from '../../components/ScreenWrapper';
+import FloatingActionButton from '../../components/FloatingActionButton';
 
 interface ClassItem {
   id: string;
@@ -402,7 +404,7 @@ export default function ClassesScreen() {
         </Text>
       </View>
 
-      <ScrollView style={styles.content}>
+      <ScreenWrapper style={styles.content}>
         {classes.length > 0 ? (
           classes.map(renderClassCard)
         ) : (
@@ -420,16 +422,16 @@ export default function ClassesScreen() {
             </Card.Content>
           </Card>
         )}
-      </ScrollView>
+      </ScreenWrapper>
 
       {/* Add Class FAB */}
-      <FAB
-        icon="plus"
-        style={[styles.fab, { backgroundColor: theme.colors.primary }]}
+      <FloatingActionButton
+        icon="add"
         onPress={() => {
           setModalVisible(true);
           Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         }}
+        backgroundColor={theme.colors.primary}
       />
 
       {/* Add Class Modal */}
